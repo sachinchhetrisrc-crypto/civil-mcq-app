@@ -2,7 +2,7 @@
 
 A 100% client-side, offline-capable MCQ Practice & Mock Test Web App built with clean semantic HTML, vanilla CSS, and vanilla JavaScript — no paid APIs, no backend, no build step. Works on both **Laptop** and **Android** browsers (with PWA support).
 
-## Included Syllabi (50 Marks Each)
+## Included Syllabus (50 Marks Each)
 - **Paper A — Civil Engineering (10 Chapters · 50 Marks):**
   Structural Engineering (5), Engineering Survey (7), Construction Materials (6), Concrete Technology (5), Geotechnical Engineering (6), Construction Management (6), Estimating, Costing, Specification and Valuation (5), Engineering Drawing (4), Engineering Economics (3), Professional Practices (3).
 - **Paper B — General Awareness & General Ability Test (50 Marks):**
