@@ -282,13 +282,34 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
     }
   }
 
+  function getWriterCategory(writer) {
+    return writer && writer.category === 'general' ? 'general' : 'civil';
+  }
+
   function populateWriterSelect(selectEl, { includeAll = false, includeAddNew = false, preserveValue = true } = {}) {
     if (!selectEl) return;
     const prev = preserveValue ? selectEl.value : '';
     let html = includeAll ? '<option value="all">All Writers</option>' : '';
-    for (const w of state.writers) {
-      html += `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`;
+
+    const technicalWriters = state.writers.filter((w) => getWriterCategory(w) === 'civil');
+    const generalWriters = state.writers.filter((w) => getWriterCategory(w) === 'general');
+
+    if (technicalWriters.length > 0) {
+      html += '<optgroup label="Technical Section (Civil Engineering)">';
+      for (const w of technicalWriters) {
+        html += `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`;
+      }
+      html += '</optgroup>';
     }
+
+    if (generalWriters.length > 0) {
+      html += '<optgroup label="General Section (GK &amp; General Ability)">';
+      for (const w of generalWriters) {
+        html += `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`;
+      }
+      html += '</optgroup>';
+    }
+
     if (includeAddNew) {
       html += `<option value="${ADD_WRITER_SENTINEL}">+ Add New Writer...</option>`;
     }
@@ -329,7 +350,7 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
   function renderWriterManager() {
     const container = $('writerManagerList');
     if (state.writers.length === 0) {
-      container.innerHTML = '<span class="muted-text">No writers yet. Add one above.</span>';
+      container.innerHTML = '<span class="muted-text">No writers yet. Click <strong>+ Add Writer</strong> to add one.</span>';
       return;
     }
 
@@ -338,18 +359,43 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
       counts.set(q.writerId, (counts.get(q.writerId) || 0) + 1);
     }
 
-    container.innerHTML = state.writers
-      .map((w) => {
-        const cnt = counts.get(w.id) || 0;
+    const renderGroup = (title, list, badgeClass) => {
+      if (list.length === 0) {
         return `
-          <span class="writer-chip">
-            <span>${escapeHtml(w.name)}</span>
-            <span class="chip-count">${cnt}</span>
-            <button type="button" data-delete-writer="${escapeHtml(w.id)}" title="Remove writer ${escapeHtml(w.name)}" aria-label="Remove writer ${escapeHtml(w.name)}">✕</button>
-          </span>
+          <div class="writer-section-group">
+            <div class="writer-section-title">${escapeHtml(title)} <span class="muted-text">(0)</span></div>
+            <div class="muted-text" style="font-size:0.8rem;">No writers in this section yet.</div>
+          </div>
         `;
-      })
-      .join('');
+      }
+      const itemsHtml = list
+        .map((w) => {
+          const cnt = counts.get(w.id) || 0;
+          return `
+            <div class="writer-item-row">
+              <div class="writer-item-info">
+                <span class="writer-item-name">${escapeHtml(w.name)}</span>
+                <span class="tag ${badgeClass} writer-item-count">${cnt} ${cnt === 1 ? 'Q' : 'Qs'}</span>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-xs" data-delete-writer="${escapeHtml(w.id)}" title="Delete writer ${escapeHtml(w.name)}" aria-label="Delete writer ${escapeHtml(w.name)}">Delete</button>
+            </div>
+          `;
+        })
+        .join('');
+      return `
+        <div class="writer-section-group">
+          <div class="writer-section-title">${escapeHtml(title)} <span class="muted-text">(${list.length})</span></div>
+          <div class="writer-item-list">${itemsHtml}</div>
+        </div>
+      `;
+    };
+
+    const technicalWriters = state.writers.filter((w) => getWriterCategory(w) === 'civil');
+    const generalWriters = state.writers.filter((w) => getWriterCategory(w) === 'general');
+
+    container.innerHTML =
+      renderGroup('Technical Section (Civil Engineering)', technicalWriters, 'tag-teal') +
+      renderGroup('General Section (GK & General Ability)', generalWriters, 'tag-slate');
 
     container.querySelectorAll('[data-delete-writer]').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -358,11 +404,11 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
         if (!w) return;
         const qCount = counts.get(writerId) || 0;
         const msg = qCount > 0
-          ? `Writer "${w.name}" has ${qCount} questions.\n\nClick OK to remove the writer label (keeping questions), or use "Clear Writer Qs" if you want to delete their questions.`
+          ? `Delete writer "${w.name}"?\n\nThis writer has ${qCount} question(s). Click OK to remove the writer label while keeping those questions (or use "Clear Writer Qs" first if you also want to delete the questions).`
           : `Delete writer "${w.name}"?`;
         if (!confirm(msg)) return;
         await CivilDB.deleteWriter(writerId, false);
-        showToast(`Removed writer: ${w.name}`);
+        showToast(`Deleted writer: ${w.name}`);
         await reloadAllData();
       });
     });
@@ -463,22 +509,47 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
     $('totalBankStatsText').textContent = `${civilTotal} Civil Qs · ${readyChapters}/10 mock-ready (${state.questions.length} total in bank)`;
   }
 
+  function openInlineAddWriterBox({ scrollToBox = false } = {}) {
+    const box = $('inlineAddWriterBox');
+    box.classList.remove('hidden');
+
+    // Auto-select section based on currently selected upload chapter
+    const chId = Number($('uploadChapterSelect').value);
+    const ch = SYLLABUS.find((c) => c.id === chId);
+    if (ch && $('newWriterSectionSelect')) {
+      $('newWriterSectionSelect').value = ch.paper === 'general' ? 'general' : 'civil';
+    }
+
+    if (scrollToBox) {
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    $('newWriterNameInput').focus();
+  }
+
   async function handleSaveNewWriter() {
-    const input = $('newWriterNameInput');
-    const name = input.value.trim();
+    const nameInput = $('newWriterNameInput');
+    const bookInput = $('newWriterBookInput');
+    const sectionSelect = $('newWriterSectionSelect');
+
+    const name = nameInput.value.trim();
+    const bookName = bookInput ? bookInput.value.trim() : '';
+    const category = sectionSelect && sectionSelect.value === 'general' ? 'general' : 'civil';
+
     if (!name) {
       showToast('Please enter a writer name.');
-      input.focus();
+      nameInput.focus();
       return;
     }
 
     try {
-      const { writer, existed } = await CivilDB.addWriter(name);
-      input.value = '';
+      const { writer, existed } = await CivilDB.addWriter(name, { category, bookName });
+      nameInput.value = '';
+      if (bookInput) bookInput.value = '';
       $('inlineAddWriterBox').classList.add('hidden');
       await reloadAllData();
       $('uploadWriterSelect').value = writer.id;
-      showToast(existed ? `Selected existing writer: ${writer.name}` : `Added writer: ${writer.name}`);
+      const secLabel = category === 'general' ? 'General Section' : 'Technical Section';
+      showToast(existed ? `Selected existing writer: ${writer.name}` : `Added to ${secLabel}: ${writer.name}`);
     } catch (err) {
       showToast(err.message);
     }
@@ -1911,10 +1982,26 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
     // Inline + Add New Writer
     $('uploadWriterSelect').addEventListener('change', (e) => {
       if (e.target.value === ADD_WRITER_SENTINEL) {
-        $('inlineAddWriterBox').classList.remove('hidden');
-        $('newWriterNameInput').focus();
+        openInlineAddWriterBox();
       } else {
         $('inlineAddWriterBox').classList.add('hidden');
+      }
+    });
+    const manageAddBtn = $('manageWritersAddBtn');
+    if (manageAddBtn) {
+      manageAddBtn.addEventListener('click', () => {
+        openInlineAddWriterBox({ scrollToBox: true });
+      });
+    }
+    ['newWriterNameInput', 'newWriterBookInput'].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSaveNewWriter();
+          }
+        });
       }
     });
     $('saveNewWriterBtn').addEventListener('click', handleSaveNewWriter);

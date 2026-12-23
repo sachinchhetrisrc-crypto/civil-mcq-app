@@ -238,8 +238,19 @@
       req.onerror = () => reject(req.error);
     });
 
+    const deletedDefaultIds = await new Promise((resolve) => {
+      try {
+        const tx = dbInstance.transaction('settings', 'readonly');
+        const req = tx.objectStore('settings').get('deletedDefaultWriterIds');
+        req.onsuccess = () => resolve(new Set(Array.isArray(req.result?.value) ? req.result.value : []));
+        req.onerror = () => resolve(new Set());
+      } catch (e) {
+        resolve(new Set());
+      }
+    });
+
     const existingIds = new Set(existingWriters.map((w) => w.id));
-    const missing = DEFAULT_WRITERS.filter((w) => !existingIds.has(w.id));
+    const missing = DEFAULT_WRITERS.filter((w) => !existingIds.has(w.id) && !deletedDefaultIds.has(w.id));
 
     if (missing.length > 0) {
       const now = new Date().toISOString();
@@ -279,17 +290,25 @@
     return list.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }
 
-  async function addWriter(name) {
-    const cleanName = (name || '').trim().replace(/\s+/g, ' ');
-    if (!cleanName) throw new Error('Writer name cannot be empty.');
+  async function addWriter(name, options = {}) {
+    const cleanAuthor = (name || '').trim().replace(/\s+/g, ' ');
+    const cleanBook = (options.bookName || '').trim().replace(/\s+/g, ' ');
+    const category = options.category === 'general' ? 'general' : 'civil';
+
+    if (!cleanAuthor) throw new Error('Writer name cannot be empty.');
+
+    const displayName = cleanBook ? `${cleanBook} (${cleanAuthor})` : cleanAuthor;
     const existing = await getWriters();
-    const dup = existing.find((w) => w.name.toLowerCase() === cleanName.toLowerCase());
+    const dup = existing.find((w) => w.name.toLowerCase() === displayName.toLowerCase());
     if (dup) return { writer: dup, existed: true };
 
-    const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'custom';
+    const slug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'custom';
     const writer = {
       id: `writer-${slug}-${Date.now().toString(36)}`,
-      name: cleanName,
+      name: displayName,
+      authorName: cleanAuthor,
+      bookName: cleanBook,
+      category,
       isDefault: false,
       createdAt: new Date().toISOString()
     };
@@ -299,6 +318,12 @@
 
   async function deleteWriter(writerId, removeQuestions = false) {
     await remove('writers', writerId);
+    if (DEFAULT_WRITERS.some((w) => w.id === writerId)) {
+      const setting = await getById('settings', 'deletedDefaultWriterIds');
+      const ids = new Set(Array.isArray(setting?.value) ? setting.value : []);
+      ids.add(writerId);
+      await put('settings', { key: 'deletedDefaultWriterIds', value: Array.from(ids) });
+    }
     if (removeQuestions) {
       await clearQuestionsByWriter(writerId);
     }

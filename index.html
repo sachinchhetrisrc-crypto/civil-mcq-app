@@ -99,9 +99,28 @@
 
             <!-- Inline + Add New Writer -->
             <div id="inlineAddWriterBox" class="inline-writer-box hidden">
-              <input type="text" id="newWriterNameInput" placeholder="Enter new writer name (e.g., R. Sharma)" maxlength="60" />
-              <button type="button" id="saveNewWriterBtn" class="btn btn-primary btn-sm">Add Writer</button>
-              <button type="button" id="cancelNewWriterBtn" class="btn btn-ghost btn-sm">Cancel</button>
+              <div class="inline-writer-title">Add New Writer / Book</div>
+              <div class="inline-writer-fields">
+                <div class="form-group">
+                  <label for="newWriterSectionSelect">Section <span class="req">*</span></label>
+                  <select id="newWriterSectionSelect">
+                    <option value="civil">Technical Section (Structural, Survey, etc.)</option>
+                    <option value="general">General Section (GK &amp; General Ability Test)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="newWriterBookInput">Book Name <span class="muted-text">(optional)</span></label>
+                  <input type="text" id="newWriterBookInput" placeholder="e.g., Objective Civil Engineering" maxlength="100" />
+                </div>
+                <div class="form-group">
+                  <label for="newWriterNameInput">Writer Name <span class="req">*</span></label>
+                  <input type="text" id="newWriterNameInput" placeholder="e.g., Er. R. Sharma" maxlength="100" />
+                </div>
+              </div>
+              <div class="inline-writer-actions">
+                <button type="button" id="saveNewWriterBtn" class="btn btn-primary btn-sm">Add Writer</button>
+                <button type="button" id="cancelNewWriterBtn" class="btn btn-ghost btn-sm">Cancel</button>
+              </div>
             </div>
 
             <div class="form-group">
@@ -178,8 +197,12 @@ Explanation: Stress divided by dimensionless strain has the same unit as stress 
             <div class="divider"></div>
 
             <div class="sub-section">
-              <h3>Manage Writers</h3>
-              <div id="writerManagerList" class="chip-list"></div>
+              <div class="sub-section-header">
+                <h3>Manage Writers</h3>
+                <button type="button" id="manageWritersAddBtn" class="btn btn-secondary btn-sm">+ Add Writer</button>
+              </div>
+              <p class="muted-text" style="margin-bottom:0.4rem;">Grouped by Technical &amp; General sections. Click <strong>Delete</strong> to remove a writer.</p>
+              <div id="writerManagerList" class="writer-groups"></div>
             </div>
 
             <div class="divider"></div>
