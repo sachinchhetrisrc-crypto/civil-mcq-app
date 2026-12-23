@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="100% offline-capable Civil Engineering MCQ Practice, By-Writer Review & 50-Mark Mock Test Web App." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Civil MCQ Practice &amp; Mock Test</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="Civil MCQ Logo" class="brand-logo" width="32" height="32" />
+          <div class="brand-text">
+            <h1 class="brand-title">Civil MCQ Prep</h1>
+            <span class="brand-subtitle">Civil Engg + GK/IQ · Offline</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span id="bankCountBadge" class="stat-pill" title="Total questions in local IndexedDB">0 Qs</span>
+          <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Toggle light or dark mode" title="Toggle theme">
+            <span id="themeIcon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab active" data-tab="upload">
+          <span class="nav-icon" aria-hidden="true">📥</span>
+          <span>Upload/Bank</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="chapter">
+          <span class="nav-icon" aria-hidden="true">📚</span>
+          <span>Chapter Test</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="writer">
+          <span class="nav-icon" aria-hidden="true">✍️</span>
+          <span>By Writer</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="mock">
+          <span class="nav-icon" aria-hidden="true">⏱️</span>
+          <span>Mock Test</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="wrong">
+          <span class="nav-icon" aria-hidden="true">❌</span>
+          <span>Wrong Bank</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="history">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span>History</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+      <!-- Local Storage & Device Sync Notice -->
+      <div class="notice-banner" role="note">
+        <span>💾 <strong>100% Local Storage:</strong> Questions, logs &amp; history are stored in this browser's IndexedDB (per device). To sync between Laptop and Android, use <strong>Export JSON</strong> / <strong>Import JSON</strong> below.</span>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- TAB 1: UPLOAD / QUESTION BANK                                    -->
+      <!-- ================================================================ -->
+      <section id="tab-upload" class="tab-panel active" aria-labelledby="upload-heading">
+        <div class="grid-two">
+          <!-- Upload & Tagging Card -->
+          <article class="card">
+            <div class="card-header">
+              <h2 id="upload-heading">Import MCQs (.docx / .pdf)</h2>
+              <span class="tag tag-teal">Append / Merge</span>
+            </div>
+            <p class="card-desc">
+              Uploads <strong>append</strong> into your existing question bank without wiping prior questions, test numbers, wrong logs, or mock history. Chapter auto-detection from headings is disabled — always pick the target Chapter &amp; Writer below.
+            </p>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="uploadChapterSelect">1. Target Chapter <span class="req">*</span></label>
+                <select id="uploadChapterSelect" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="uploadWriterSelect">2. Writer / Source <span class="req">*</span></label>
+                <select id="uploadWriterSelect" required></select>
+              </div>
+            </div>
+
+            <!-- Inline + Add New Writer -->
+            <div id="inlineAddWriterBox" class="inline-writer-box hidden">
+              <input type="text" id="newWriterNameInput" placeholder="Enter new writer name (e.g., R. Sharma)" maxlength="60" />
+              <button type="button" id="saveNewWriterBtn" class="btn btn-primary btn-sm">Add Writer</button>
+              <button type="button" id="cancelNewWriterBtn" class="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+
+            <div class="form-group">
+              <label for="fileUploadInput">Select One or Multiple Files</label>
+              <label class="dropzone" for="fileUploadInput" id="fileDropzone">
+                <input type="file" id="fileUploadInput" accept=".docx,.pdf,.txt" multiple />
+                <span class="dropzone-icon" aria-hidden="true">📄</span>
+                <span class="dropzone-title">Tap or drop .docx / .pdf files here</span>
+                <span class="dropzone-hint">Supports text-based .pdf, Word .docx, or .txt (multiple files allowed).</span>
+              </label>
+            </div>
+
+            <div class="info-callout">
+              <strong>File format tips:</strong>
+              <ul>
+                <li>Legacy binary <code>.doc</code> files are not supported — open in Word/LibreOffice and <em>Save As .docx</em> first.</li>
+                <li>If a PDF is scanned or image-based, use the <strong>Paste Raw Text</strong> fallback below.</li>
+              </ul>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="parseFilesBtn" class="btn btn-primary" disabled>
+                Parse Selected Files &amp; Review
+              </button>
+              <span id="selectedFilesSummary" class="muted-text">No files selected</span>
+            </div>
+
+            <div id="uploadStatusMsg" class="status-msg hidden" role="status"></div>
+
+            <!-- Paste Raw Text Fallback -->
+            <details class="fallback-details" id="rawTextFallbackDetails">
+              <summary>📋 Paste Raw Text Fallback (for scanned PDFs or quick edits)</summary>
+              <div class="fallback-body">
+                <label for="rawTextInput" class="sr-only">Paste MCQ text here</label>
+                <textarea id="rawTextInput" rows="7" placeholder="Example format:
+1. The unit of modulus of elasticity in SI is:
+A) N/m
+B) N/m²
+C) N·m
+D) kg/m²
+Answer: B
+Explanation: Stress divided by dimensionless strain has the same unit as stress (N/m²)."></textarea>
+                <div class="action-row">
+                  <button type="button" id="parseRawTextBtn" class="btn btn-secondary">Parse Pasted Text &amp; Review</button>
+                  <button type="button" id="loadSampleMcqsBtn" class="btn btn-ghost btn-sm">Load Sample Format</button>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- Manage Writers & Backup/Restore Card -->
+          <article class="card">
+            <div class="card-header">
+              <h2>Backup, Sync &amp; Manage</h2>
+              <span class="tag tag-slate">IndexedDB</span>
+            </div>
+
+            <div class="sub-section">
+              <h3>Export / Import Backup (Laptop ↔ Android)</h3>
+              <p class="muted-text">Export a complete JSON snapshot of questions, writers, test sessions, wrong bank &amp; mock history.</p>
+              <div class="action-row wrap">
+                <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">⬇ Export JSON Backup</button>
+                <label class="btn btn-ghost btn-sm file-btn" for="importJsonInput">
+                  ⬆ Import JSON (Merge)
+                  <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+                </label>
+                <label class="btn btn-ghost btn-sm file-btn" for="restoreJsonInput">
+                  ↺ Restore (Replace All)
+                  <input type="file" id="restoreJsonInput" accept=".json,application/json" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="sub-section">
+              <h3>Manage Writers</h3>
+              <div id="writerManagerList" class="chip-list"></div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="sub-section">
+              <h3>Safe Clear Controls</h3>
+              <p class="muted-text">Remove only selected questions without affecting other chapters or writers.</p>
+              <div class="form-row-2">
+                <select id="clearChapterSelect" aria-label="Select chapter to clear"></select>
+                <button type="button" id="clearChapterBtn" class="btn btn-danger-outline btn-sm">Clear Chapter Qs</button>
+              </div>
+              <div class="form-row-2 mt-sm">
+                <select id="clearWriterSelect" aria-label="Select writer to clear"></select>
+                <button type="button" id="clearWriterBtn" class="btn btn-danger-outline btn-sm">Clear Writer Qs</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Question Bank Syllabus Overview -->
+        <article class="card mt-md">
+          <div class="card-header">
+            <h2>Question Bank Overview</h2>
+            <span id="totalBankStatsText" class="muted-text">0 questions total</span>
+          </div>
+          <div class="filter-pills" style="margin-top:0.2rem;">
+            <button type="button" class="filter-pill active" data-overview-paper="civil">Civil Engineering (10 Ch · 50 Marks)</button>
+            <button type="button" class="filter-pill" data-overview-paper="general">General Awareness &amp; Ability (50 Marks)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Chapter Name</th>
+                  <th class="num">Mock Weight</th>
+                  <th class="num">Available Qs</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="bankOverviewTbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 2: CHAPTER-WISE PRACTICE (ALL WRITERS COMBINED)              -->
+      <!-- ================================================================ -->
+      <section id="tab-chapter" class="tab-panel" aria-labelledby="chapter-heading">
+        <article id="chapterSetupCard" class="card">
+          <div class="card-header">
+            <h2 id="chapter-heading">Chapter-Wise Practice (All Writers Combined)</h2>
+            <span class="tag tag-teal">Instant Feedback</span>
+          </div>
+          <p class="card-desc">
+            Select any syllabus chapter and assign a manual Test Number. Wrong answers are automatically saved to your Wrong Bank.
+          </p>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="chPracticeSelect">Chapter / Topic</label>
+              <select id="chPracticeSelect"></select>
+            </div>
+            <div class="form-group">
+              <label for="chTestNumberInput">Test Number (Manual)</label>
+              <input type="number" id="chTestNumberInput" min="1" step="1" value="1" />
+            </div>
+            <div class="form-group">
+              <label for="chQuestionCountInput">Question Count (0 = All)</label>
+              <input type="number" id="chQuestionCountInput" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chShuffleToggle" checked />
+              <span>Shuffle questions randomly</span>
+            </label>
+            <span id="chAvailableHint" class="muted-text">0 questions available</span>
+          </div>
+
+          <div id="chExistingTestWarning" class="warning-box hidden"></div>
+
+          <div class="action-row mt-sm">
+            <button type="button" id="startChapterTestBtn" class="btn btn-primary">Start Chapter Test</button>
+          </div>
+        </article>
+
+        <!-- Active Practice Runner (reused visually by chapter, writer, or retry mode) -->
+        <div id="practiceRunnerMount"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 3: BY WRITER (WRITER-SPECIFIC CHAPTER-WISE)                  -->
+      <!-- ================================================================ -->
+      <section id="tab-writer" class="tab-panel" aria-labelledby="writer-heading">
+        <article id="writerSetupCard" class="card">
+          <div class="card-header">
+            <h2 id="writer-heading">By Writer (Writer-Specific Chapter Practice)</h2>
+            <span class="tag tag-slate">Strictly Filtered</span>
+          </div>
+          <p class="card-desc">
+            Practice MCQs belonging strictly to one selected Writer/Book and Chapter/Topic, with separate Writer-tagged Test Numbers and wrong-question tracking.
+          </p>
+
+          <div class="form-row-4">
+            <div class="form-group">
+              <label for="wrPracticeWriterSelect">Select Writer / Book</label>
+              <select id="wrPracticeWriterSelect"></select>
+            </div>
+            <div class="form-group">
+              <label for="wrPracticeChapterSelect">Chapter / Topic</label>
+              <select id="wrPracticeChapterSelect"></select>
+            </div>
+            <div class="form-group">
+              <label for="wrTestNumberInput">Test Number (Manual)</label>
+              <input type="number" id="wrTestNumberInput" min="1" step="1" value="1" />
+            </div>
+            <div class="form-group">
+              <label for="wrQuestionCountInput">Count (0 = All)</label>
+              <input type="number" id="wrQuestionCountInput" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="wrShuffleToggle" checked />
+              <span>Shuffle questions randomly</span>
+            </label>
+            <span id="wrAvailableHint" class="muted-text">0 questions available</span>
+          </div>
+
+          <div id="wrExistingTestWarning" class="warning-box hidden"></div>
+
+          <div class="action-row mt-sm">
+            <button type="button" id="startWriterTestBtn" class="btn btn-primary">Start Writer-Wise Test</button>
+          </div>
+        </article>
+
+        <div id="writerRunnerMount"></div>
+
+        <!-- Writer vs Chapter Comparison Matrix -->
+        <article class="card mt-md">
+          <div class="card-header">
+            <h2>Writer × Chapter Question Comparison</h2>
+            <span class="muted-text">Quick distribution check</span>
+          </div>
+          <div class="filter-pills" style="margin-top:0.2rem;">
+            <button type="button" class="filter-pill active" data-matrix-paper="civil">Civil Engineering</button>
+            <button type="button" class="filter-pill" data-matrix-paper="general">General Awareness &amp; Ability</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table compact-table" id="writerMatrixTable">
+              <thead id="writerMatrixThead"></thead>
+              <tbody id="writerMatrixTbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 4: MOCK TEST (50 MARKS, 40 MINUTES)                          -->
+      <!-- ================================================================ -->
+      <section id="tab-mock" class="tab-panel" aria-labelledby="mock-heading">
+        <article id="mockSetupCard" class="card">
+          <div class="card-header">
+            <h2 id="mock-heading">Full Mock Test (50 Marks · 40:00 Minutes)</h2>
+            <span class="tag tag-teal">Proportional Sampling</span>
+          </div>
+          <div class="filter-pills" style="margin-top:0.15rem;">
+            <button type="button" class="filter-pill active" data-mock-paper="civil">Civil Engineering (50 Marks)</button>
+            <button type="button" class="filter-pill" data-mock-paper="general">General Awareness &amp; Ability (50 Marks)</button>
+          </div>
+          <p class="card-desc" id="mockPaperDesc">
+            Every run generates a fresh, newly shuffled 50-question exam sampled strictly by exact syllabus weights (5, 7, 6, 5, 6, 6, 5, 4, 3, 3). Auto-submits at 00:00.
+          </p>
+
+          <div class="mock-readiness-summary" id="mockReadinessSummary"></div>
+
+          <div id="mockShortfallWarning" class="warning-box hidden"></div>
+
+          <div class="checkbox-row mt-sm" id="mockShortfallChoiceRow">
+            <label class="checkbox-label">
+              <input type="radio" name="mockShortfallMode" value="backfill" checked />
+              <span>Backfill deficits from other chapters (aim for 50 Qs)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="radio" name="mockShortfallMode" value="available" />
+              <span>Proceed with only available proportional questions</span>
+            </label>
+          </div>
+
+          <div class="action-row mt-md">
+            <button type="button" id="startMockTestBtn" class="btn btn-primary btn-lg">Start New 40-Min Mock Test</button>
+          </div>
+        </article>
+
+        <!-- Active Mock Exam & Post-Test Report Mount -->
+        <div id="mockRunnerMount"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 5: WRONG QUESTION BANK                                       -->
+      <!-- ================================================================ -->
+      <section id="tab-wrong" class="tab-panel" aria-labelledby="wrong-heading">
+        <article class="card">
+          <div class="card-header">
+            <h2 id="wrong-heading">Wrong Question Bank</h2>
+            <div class="action-row">
+              <button type="button" id="retryWrongBtn" class="btn btn-primary btn-sm">↺ Retry Filtered Wrong Qs</button>
+              <button type="button" id="clearFilteredWrongBtn" class="btn btn-danger-outline btn-sm">Clear Filtered</button>
+            </div>
+          </div>
+
+          <div class="form-row-3 mt-sm">
+            <div class="form-group">
+              <label for="wrongFilterChapter">Filter by Chapter</label>
+              <select id="wrongFilterChapter"></select>
+            </div>
+            <div class="form-group">
+              <label for="wrongFilterWriter">Filter by Writer</label>
+              <select id="wrongFilterWriter"></select>
+            </div>
+            <div class="form-group">
+              <label for="wrongFilterTest">Filter by Test Number</label>
+              <input type="number" id="wrongFilterTest" min="1" placeholder="All tests" />
+            </div>
+          </div>
+
+          <div id="wrongRetryMount"></div>
+          <div id="wrongListContainer" class="wrong-list mt-md"></div>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 6: HISTORY (MOCK & TEST SESSIONS)                            -->
+      <!-- ================================================================ -->
+      <section id="tab-history" class="tab-panel" aria-labelledby="history-heading">
+        <article class="card">
+          <div class="card-header">
+            <h2 id="history-heading">Mock Test History</h2>
+            <span id="mockHistoryCount" class="muted-text">0 attempts</span>
+          </div>
+          <div id="mockHistoryList" class="history-list"></div>
+        </article>
+
+        <article class="card mt-md">
+          <div class="card-header">
+            <h2>Chapter-Wise &amp; By-Writer Test History</h2>
+            <span id="sessionHistoryCount" class="muted-text">0 sessions</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Mode</th>
+                  <th>Chapter</th>
+                  <th>Writer</th>
+                  <th class="num">Test #</th>
+                  <th class="num">Score</th>
+                  <th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="sessionHistoryTbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Staging / Review Modal before committing imported questions -->
+    <div id="stagingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stagingTitle">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-header">
+          <div>
+            <h2 id="stagingTitle">Staging &amp; Duplicate Review</h2>
+            <p id="stagingMetaText" class="muted-text"></p>
+          </div>
+          <button type="button" id="closeStagingBtn" class="icon-btn" aria-label="Close staging review">✕</button>
+        </div>
+
+        <div class="staging-tabs">
+          <button type="button" class="stage-tab active" data-stage="new">
+            New Questions (<span id="stageNewCount">0</span>)
+          </button>
+          <button type="button" class="stage-tab" data-stage="dups">
+            Possible Duplicates (<span id="stageDupCount">0</span>)
+          </button>
+          <button type="button" class="stage-tab" data-stage="errors">
+            Parse Errors (<span id="stageErrCount">0</span>)
+          </button>
+        </div>
+
+        <div id="stageBulkBar" class="bulk-bar hidden">
+          <span>Bulk action for all duplicates:</span>
+          <button type="button" class="btn btn-ghost btn-xs" data-bulk="skip">Skip All</button>
+          <button type="button" class="btn btn-secondary btn-xs" data-bulk="update">Update All Existing</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-bulk="keep">Keep Both</button>
+        </div>
+
+        <div class="modal-body" id="stagingBody"></div>
+
+        <div class="modal-footer">
+          <span id="stagingCommitSummary" class="muted-text">Ready to commit</span>
+          <div class="action-row">
+            <button type="button" id="cancelStagingBtn" class="btn btn-ghost">Cancel</button>
+            <button type="button" id="commitStagingBtn" class="btn btn-primary">Commit Selected to Question Bank</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Scripts (deferred in order; 100% offline vanilla JS) -->
+  <script src="./db.js"></script>
+  <script src="./parsers.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
