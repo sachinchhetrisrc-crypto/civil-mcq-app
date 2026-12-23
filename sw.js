@@ -4,7 +4,7 @@
  * Note: IndexedDB data is always local per browser/device and never touched by the SW.
  */
 
-const CACHE_NAME = 'civil-mcq-shell-v1.1.0';
+const CACHE_NAME = 'civil-mcq-shell-v1.2.0';
 const APP_SHELL_FILES = [
   './',
   './index.html',
