@@ -61,7 +61,7 @@
   const GA_COMBINED_WEIGHT = 25;
 
   const TOTAL_MOCK_MARKS = 50;
-  const MOCK_DURATION_SECONDS = 40 * 60; // 40:00
+  const MOCK_DURATION_SECONDS = 30 * 60; // 30:00
   const ADD_WRITER_SENTINEL = '__ADD_NEW_WRITER__';
 
   const SAMPLE_MCQ_TEXT = `1. The SI unit of modulus of elasticity (Young's modulus) is:
@@ -1211,7 +1211,7 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
   }
 
   // =========================================================================
-  // 10. Mock Test Mode (50 Marks, 40 Minutes, Proportional Sampling)
+  // 10. Mock Test Mode (50 Marks, 30 Minutes, Proportional Sampling)
   // =========================================================================
   function computeMockPlan() {
     const paper = state.mockPaper;
@@ -1279,7 +1279,7 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
     const descEl = $('mockPaperDesc');
     if (descEl) {
       descEl.textContent = plan.paper === 'general'
-        ? 'General Awareness & General Ability Test (50 Marks · 40:00): samples 25 from 1.1–1.16 (General Awareness) + 9 Logical + 8 Numerical + 8 Spatial Reasoning. Auto-submits at 00:00.'
+        ? 'General Awareness & General Ability Test (50 Marks · 30:00): samples 25 from 1.1–1.16 (General Awareness) + 9 Logical + 8 Numerical + 8 Spatial Reasoning. Auto-submits at 00:00.'
         : 'Every run generates a fresh, newly shuffled 50-question exam sampled strictly by exact Civil Engineering weights (5, 7, 6, 5, 6, 6, 5, 4, 3, 3). Auto-submits at 00:00.';
     }
 
@@ -1302,7 +1302,7 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Timer</div>
-        <div class="kpi-value">40:00</div>
+        <div class="kpi-value">30:00</div>
         <div class="kpi-sub">auto-submit at 00:00</div>
       </div>
     `;
@@ -1715,7 +1715,7 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
           <div class="kpi-card">
             <div class="kpi-label">Time Taken</div>
             <div class="kpi-value">${formatMMSS(report.timeTakenSeconds)}</div>
-            <div class="kpi-sub">of 40:00 limit</div>
+            <div class="kpi-sub">of 30:00 limit</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Breakdown</div>
@@ -1878,7 +1878,7 @@ Explanation: Lime constitutes roughly 60–67% of OPC composition.`;
     const mockListEl = $('mockHistoryList');
 
     if (state.mockHistory.length === 0) {
-      mockListEl.innerHTML = '<div class="empty-state">No completed mock tests yet. Take a 40-minute mock test to see detailed reports here!</div>';
+      mockListEl.innerHTML = '<div class="empty-state">No completed mock tests yet. Take a 30-minute mock test to see detailed reports here!</div>';
     } else {
       mockListEl.innerHTML = state.mockHistory.map((h) => `
         <div class="history-item">
