@@ -31,3 +31,10 @@ A 100% client-side, offline-capable MCQ Practice & Mock Test Web App built with 
 - **Chapter Test** (all writers combined) and **By Writer** (strictly filtered + Writer × Chapter matrix)
 - **Mock Test** (50 marks, 30:00 timer, auto-submit, proportional sampling, shortfall fallback, detailed report)
 - **Wrong Bank** with filtering & Retry mode, plus **History** and **JSON Backup/Restore** for syncing between devices.
+
+## Android APK
+An offline Android WebView wrapper lives in `android/` and packages the root web app files directly (single source of truth).
+- **Build:** `bash android/build_apk.sh` (requires Android SDK `build-tools;35.0.0`, `platforms;android-35`, JDK, `zip`, and Python Pillow).
+- **Output:** `CivilMCQ-v1.2.1.apk` (gitignored), signed with `android/civilmcq-release.jks` (gitignored).
+- Supports IndexedDB/localStorage, native `.docx`/`.pdf`/`.txt`/`.json` file picker, native Save dialog for JSON backup export, Android Back button, and rotation-safe mock tests.
+

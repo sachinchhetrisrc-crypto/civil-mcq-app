@@ -1,0 +1,14 @@
+# Android build outputs
+android/build/
+*.apk
+*.idsig
+
+# Signing keys (never commit private keystores)
+*.jks
+*.keystore
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
