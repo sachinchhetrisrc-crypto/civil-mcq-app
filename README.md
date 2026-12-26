@@ -29,5 +29,5 @@ A 100% client-side, offline-capable MCQ Practice & Mock Test Web App built with 
 - Manual Chapter/Topic & Writer tagging + inline `+ Add New Writer`
 - Exact & near-duplicate detection with side-by-side **Staging/Review** screen
 - **Chapter Test** (all writers combined) and **By Writer** (strictly filtered + Writer × Chapter matrix)
-- **Mock Test** (50 marks, 40:00 timer, auto-submit, proportional sampling, shortfall fallback, detailed report)
+- **Mock Test** (50 marks, 30:00 timer, auto-submit, proportional sampling, shortfall fallback, detailed report)
 - **Wrong Bank** with filtering & Retry mode, plus **History** and **JSON Backup/Restore** for syncing between devices.
